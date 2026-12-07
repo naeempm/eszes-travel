@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wander — Travel Agency</title>
+<meta name="description" content="Wander plans flights, hotels, packages, events and journeys. [ADD SHORT BRAND DESCRIPTION]">
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+  body{
+    margin:0;background:#FFFFFF;color:#13212E;
+    font-family:"Inter","Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;
+    font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;
+    --ink:#13212E;--muted:#4A5866;--line:#E3E0D9;--sand:#F6F1E9;--sand-2:#EFE7DA;
+    --teal:#0E5A66;--teal-d:#0A4550;--coral:#B4441A;--coral-d:#93370F;--white:#FFFFFF;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+    --r:14px;--r-lg:22px;--shadow:0 1px 2px rgba(19,33,46,.06),0 12px 32px -12px rgba(19,33,46,.18);
+  }
+  img,svg{display:block;max-width:100%}
+  a{color:inherit}
+  h1,h2,h3{font-family:var(--serif);font-weight:600;letter-spacing:-.01em;line-height:1.15;margin:0}
+  p{margin:0}
+  .wrap{width:min(1200px,100% - 40px);margin-inline:auto}
+  .sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .skip{position:absolute;left:12px;top:-60px;background:var(--ink);color:#fff;padding:10px 16px;border-radius:8px;z-index:100;text-decoration:none}
+  .skip:focus{top:12px}
+  :focus-visible{outline:3px solid #1F7A8C;outline-offset:2px;border-radius:6px}
+  [hidden]{display:none!important}
+  .control[aria-invalid="true"]{border-color:#B42318}
+  .ph{background:#FFF4D6;color:#5C4400;border-radius:4px;padding:0 4px;font-weight:600;white-space:nowrap}
+
+  /* Buttons */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;
+    font:600 15px/1 inherit;font-family:inherit;text-decoration:none;cursor:pointer;border:1.5px solid transparent;transition:background .2s,color .2s,border-color .2s,transform .2s}
+  .btn-primary{background:var(--coral);color:#fff}
+  .btn-primary:hover{background:var(--coral-d)}
+  .btn-dark{background:var(--ink);color:#fff}
+  .btn-dark:hover{background:#000}
+  .btn-ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+  .btn-ghost:hover{background:var(--ink);color:#fff}
+  .btn-light{background:#fff;color:var(--ink)}
+  .btn-light:hover{background:var(--sand)}
+  .btn-outline-light{background:transparent;color:#fff;border-color:rgba(255,255,255,.85)}
+  .btn-outline-light:hover{background:#fff;color:var(--ink)}
+
+  /* Utility bar */
+  .utility{background:var(--ink);color:#E9EEF2;font-size:14px}
+  .utility .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:42px;flex-wrap:wrap}
+  .utility ul{display:flex;gap:22px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+  .utility a{text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+  .utility a:hover{text-decoration:underline}
+  .utility .ph{background:rgba(255,244,214,.14);color:#FFE7A3}
+  .utility select{background:transparent;color:#E9EEF2;border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:4px 8px;font:inherit;font-size:14px}
+  .utility select option{color:var(--ink)}
+  .utility .prefs{display:flex;gap:10px;align-items:center}
+
+  /* Header */
+  .site-header{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.96);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line)}
+  .site-header .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;min-height:76px}
+  .logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--serif);font-size:26px;font-weight:600;letter-spacing:-.02em}
+  .main-nav ul{display:flex;gap:6px;list-style:none;margin:0;padding:0}
+  .main-nav a{display:block;padding:10px 14px;border-radius:999px;text-decoration:none;font-weight:500;color:var(--ink)}
+  .main-nav a:hover{background:var(--sand)}
+  .header-cta{display:flex;align-items:center;gap:10px}
+  .menu-btn{display:none;width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;cursor:pointer;align-items:center;justify-content:center}
+
+  /* Hero */
+  .hero{background:linear-gradient(180deg,var(--sand) 0%,var(--sand) 78%,#fff 78%);padding:56px 0 0}
+  .hero-grid{display:grid;grid-template-columns:1.02fr 1fr;gap:48px;align-items:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--teal)}
+  .eyebrow::before{content:"";width:28px;height:2px;background:currentColor}
+  .hero h1{font-size:clamp(40px,5.6vw,72px);margin:18px 0 20px}
+  .hero h1 em{font-style:italic;color:var(--teal)}
+  .hero .lead{font-size:18px;color:var(--muted);max-width:520px}
+  .hero-actions{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
+  .hero-points{display:flex;gap:26px;margin-top:34px;padding:0;list-style:none;flex-wrap:wrap;color:var(--muted);font-size:15px}
+  .hero-points li{display:flex;align-items:center;gap:8px}
+  .hero-visual{position:relative;min-height:520px}
+  .hero-art{position:absolute;inset:0 0 40px 40px;border-radius:28px;overflow:hidden;box-shadow:var(--shadow)}
+  .hero-art svg{width:100%;height:100%}
+  .tile{position:absolute;background:#fff;border-radius:18px;box-shadow:var(--shadow);padding:16px 18px}
+  .weather{top:28px;left:0;width:210px}
+  .weather .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .weather .temp{font-family:var(--serif);font-size:30px;font-weight:600;line-height:1}
+  .weather .place{font-weight:600}
+  .weather small{display:block;color:var(--muted);font-size:13px}
+  .trip{right:20px;bottom:0;width:300px}
+  .trip .label{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--teal)}
+  .trip h2{font-size:21px;margin:6px 0 10px}
+  .trip dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 14px;font-size:14px}
+  .trip dt{color:var(--muted)}
+  .trip dd{margin:0;font-weight:600;text-align:right}
+  .trip a{font-weight:600;color:var(--teal);text-decoration:none;display:inline-flex;gap:6px;align-items:center}
+  .trip a:hover{text-decoration:underline}
+
+  /* Booking */
+  .booking{position:relative;z-index:2;margin-top:-10px;padding-bottom:20px}
+  .booking-card{background:#fff;border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:10px 10px 24px}
+  .tabs{display:flex;gap:4px;padding:6px;background:var(--sand);border-radius:16px;overflow-x:auto;scrollbar-width:none}
+  .tab{flex:1 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border:0;border-radius:12px;background:transparent;
+    font:600 15px/1 inherit;font-family:inherit;color:var(--muted);cursor:pointer}
+  .tab:hover{color:var(--ink)}
+  .tab[aria-selected="true"]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(19,33,46,.12)}
+  .panel{padding:20px 16px 0}
+  .panel[hidden]{display:none}
+  .trip-type{display:flex;gap:8px;border:0;margin:0 0 18px;padding:0;flex-wrap:wrap}
+  .trip-type legend{float:left;margin-right:6px}
+  .chip{position:relative}
+  .chip input{position:absolute;opacity:0;inset:0;cursor:pointer}
+  .chip span{display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);font-weight:600;font-size:14px;color:var(--muted)}
+  .chip input:checked + span{background:var(--ink);border-color:var(--ink);color:#fff}
+  .chip input:focus-visible + span{outline:3px solid #1F7A8C;outline-offset:2px}
+  .grid-f{display:grid;grid-template-columns:1.3fr auto 1.3fr 1fr 1fr 1.35fr auto;gap:10px;align-items:end}
+  .field{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .field label,.field .flabel{font-size:13px;font-weight:600;color:var(--muted)}
+  .control{width:100%;min-height:54px;padding:0 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;font:500 16px/1.2 inherit;font-family:inherit;color:var(--ink)}
+  .control::placeholder{color:#6B7682}
+  .control:hover{border-color:#C9C3B8}
+  .control:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 3px rgba(14,90,102,.18)}
+  .control:disabled{background:#F4F3F0;color:#6B7682;cursor:not-allowed}
+  .swap{width:46px;height:46px;margin-bottom:4px;border-radius:50%;border:1.5px solid var(--line);background:#fff;cursor:pointer;display:grid;place-items:center;color:var(--ink);transition:transform .25s}
+  .swap:hover{border-color:var(--teal);color:var(--teal);transform:rotate(180deg)}
+  .search-btn{min-height:54px;padding:0 28px;border-radius:12px}
+  .pax{position:relative}
+  .pax-toggle{text-align:left;display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer}
+  .pax-pop{position:absolute;top:calc(100% + 8px);right:0;width:310px;max-width:calc(100vw - 40px);background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:16px;z-index:20}
+  .pax-pop[hidden]{display:none}
+  .counter{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+  .counter small{display:block;color:var(--muted);font-size:13px}
+  .counter .ctl{display:flex;align-items:center;gap:10px}
+  .counter button{width:36px;height:36px;border-radius:50%;border:1.5px solid var(--line);background:#fff;font-size:18px;cursor:pointer;color:var(--ink)}
+  .counter button:disabled{opacity:.4;cursor:not-allowed}
+  .counter output{min-width:20px;text-align:center;font-weight:700}
+  .pax-pop .field{margin-top:12px}
+  .pax-pop .done{margin-top:14px;width:100%}
+  .extra-legs{display:grid;gap:10px;margin-top:10px}
+  .leg{display:grid;grid-template-columns:1.3fr 1.3fr 1fr auto;gap:10px;align-items:end}
+  .link-btn{background:none;border:0;padding:6px 0;font:600 15px/1.2 inherit;font-family:inherit;color:var(--teal);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .link-btn:hover{text-decoration:underline}
+  .remove-leg{width:46px;height:46px;margin-bottom:4px;border-radius:12px;border:1.5px solid var(--line);background:#fff;cursor:pointer;color:var(--muted)}
+  .form-foot{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:16px;flex-wrap:wrap}
+  .check{display:inline-flex;align-items:center;gap:10px;font-weight:500;cursor:pointer}
+  .check input{width:20px;height:20px;accent-color:var(--teal)}
+  .advanced{margin-top:16px;padding:18px;border-radius:14px;background:var(--sand);display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:end}
+  .advanced[hidden]{display:none}
+  .grid-h{display:grid;grid-template-columns:2fr 1fr 1fr 1.2fr auto;gap:10px;align-items:end}
+  .grid-p{display:grid;grid-template-columns:2fr 1.2fr 1fr 1fr auto;gap:10px;align-items:end}
+  .grid-e{display:grid;grid-template-columns:2fr 1.4fr 1fr 1fr auto;gap:10px;align-items:end}
+  .status{margin-top:16px;padding:12px 16px;border-radius:12px;background:#E7F2F3;color:#0A3F48;font-size:15px}
+  .status:empty{display:none}
+
+  /* Sections */
+  section{scroll-margin-top:90px}
+  .section{padding:96px 0}
+  .section-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:40px;flex-wrap:wrap}
+  .section-head h2{font-size:clamp(32px,3.8vw,48px);margin-top:12px}
+  .section-head p{color:var(--muted);max-width:460px}
+  .text-link{font-weight:600;color:var(--teal);text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+  .text-link:hover{text-decoration:underline}
+
+  .dest-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;grid-template-rows:260px 260px;gap:20px}
+  .dest{position:relative;border-radius:var(--r-lg);overflow:hidden;color:#fff;isolation:isolate;display:block;text-decoration:none}
+  .dest:first-child{grid-row:span 2}
+  .dest:nth-child(4){grid-column:span 2}
+  .dest svg.art{position:absolute;inset:0;width:100%;height:100%;z-index:-2;transition:transform .6s ease}
+  .dest:hover svg.art{transform:scale(1.04)}
+  .dest::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(9,20,30,0) 35%,rgba(9,20,30,.82) 100%)}
+  .dest .body{position:absolute;left:24px;right:24px;bottom:22px;display:flex;justify-content:space-between;align-items:end;gap:12px}
+  .dest h3{font-size:28px;color:#fff}
+  .dest p{color:#F1F4F6;font-size:15px}
+  .dest .go{flex:none;width:44px;height:44px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;transition:transform .25s}
+  .dest:hover .go{transform:translateX(3px)}
+  .dest .price{display:inline-block;margin-top:6px;font-size:14px;font-weight:600;background:rgba(9,20,30,.55);padding:3px 10px;border-radius:999px}
+
+  .services{background:var(--sand)}
+  .svc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+  .svc{background:#fff;border-radius:var(--r-lg);padding:30px 26px;border:1px solid var(--line);display:flex;flex-direction:column;gap:14px;transition:transform .25s,box-shadow .25s}
+  .svc:hover{transform:translateY(-4px);box-shadow:var(--shadow)}
+  .svc .ic{width:56px;height:56px;border-radius:16px;background:#E2EEEF;color:var(--teal);display:grid;place-items:center}
+  .svc h3{font-size:24px}
+  .svc p{color:var(--muted);font-size:15px;flex:1}
+
+  .pkg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+  .pkg{border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;display:flex;flex-direction:column;background:#fff;transition:box-shadow .25s}
+  .pkg:hover{box-shadow:var(--shadow)}
+  .pkg .media{position:relative;aspect-ratio:4/3}
+  .pkg .media svg{width:100%;height:100%}
+  .pkg .tag{position:absolute;top:16px;left:16px;background:#fff;color:var(--ink);font-size:13px;font-weight:700;padding:6px 12px;border-radius:999px}
+  .pkg .body{padding:24px;display:flex;flex-direction:column;gap:14px;flex:1}
+  .pkg h3{font-size:26px}
+  .pkg .meta{display:flex;gap:18px;flex-wrap:wrap;list-style:none;margin:0;padding:0;color:var(--muted);font-size:14px}
+  .pkg .meta li{display:flex;align-items:center;gap:6px}
+  .pkg .desc{color:var(--muted);font-size:15px}
+  .pkg .foot{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:auto;padding-top:16px;border-top:1px solid var(--line);flex-wrap:wrap}
+  .pkg .from{font-size:13px;color:var(--muted)}
+  .pkg .amt{font-family:var(--serif);font-size:22px;font-weight:600}
+
+  .cta{padding:0 0 96px}
+  .cta-box{position:relative;overflow:hidden;border-radius:28px;background:var(--teal-d);color:#fff;padding:88px 56px;text-align:center;isolation:isolate}
+  .cta-box svg.bg{position:absolute;inset:0;width:100%;height:100%;z-index:-1;opacity:.5}
+  .cta-box h2{font-size:clamp(36px,5vw,64px);color:#fff}
+  .cta-box h2 em{font-style:italic;color:#FFD9C2}
+  .cta-box p{color:#E3EFF0;max-width:540px;margin:18px auto 0;font-size:18px}
+  .cta-box .hero-actions{justify-content:center}
+
+  .site-footer{background:var(--ink);color:#CBD5DD;padding:72px 0 28px;font-size:15px}
+  .foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px}
+  .site-footer h2{font-family:inherit;font-size:14px;letter-spacing:.12em;text-transform:uppercase;color:#fff;margin-bottom:18px;font-weight:700}
+  .site-footer ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+  .site-footer a{text-decoration:none;color:#CBD5DD}
+  .site-footer a:hover{color:#fff;text-decoration:underline}
+  .site-footer .logo{color:#fff;margin-bottom:14px}
+  .site-footer address{font-style:normal;margin-top:16px;display:grid;gap:6px}
+  .site-footer .ph{background:rgba(255,244,214,.14);color:#FFE7A3}
+  .foot-bottom{margin-top:56px;padding-top:24px;border-top:1px solid rgba(255,255,255,.14);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px}
+  .socials{display:flex;gap:10px;margin-top:20px}
+  .socials a{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);display:grid;place-items:center}
+  .socials a:hover{background:#fff;color:var(--ink)}
+
+  /* Responsive */
+  @media (max-width:1180px){
+    .grid-f{grid-template-columns:1fr auto 1fr 1fr 1fr}
+    .grid-f .pax{grid-column:1 / 4}
+    .grid-f .search-wrap{grid-column:4 / 6}
+    .grid-f .search-btn{width:100%}
+  }
+  @media (max-width:980px){
+    .main-nav{display:none}
+    .main-nav.open{display:block;position:absolute;left:0;right:0;top:100%;background:#fff;border-bottom:1px solid var(--line);padding:12px 20px 20px}
+    .main-nav.open ul{flex-direction:column}
+    .menu-btn{display:inline-flex}
+    .hero-grid{grid-template-columns:1fr}
+    .hero-visual{min-height:440px}
+    .svc-grid{grid-template-columns:repeat(2,1fr)}
+    .pkg-grid{grid-template-columns:1fr 1fr}
+    .foot-grid{grid-template-columns:1fr 1fr}
+    .advanced{grid-template-columns:1fr 1fr}
+    .grid-h,.grid-p,.grid-e{grid-template-columns:1fr 1fr}
+    .grid-h>.field:first-child,.grid-p>.field:first-child,.grid-e>.field:first-child{grid-column:1 / -1}
+    .grid-h .search-btn,.grid-p .search-btn,.grid-e .search-btn{width:100%}
+  }
+  @media (max-width:720px){
+    .utility .contact li:nth-child(2){display:none}
+    .header-cta .btn{display:none}
+    .hero{padding-top:36px}
+    .hero-visual{min-height:380px}
+    .hero-art{inset:0 0 70px 0}
+    .weather{top:16px;left:16px;width:180px}
+    .trip{right:12px;left:12px;width:auto}
+    .grid-f{grid-template-columns:1fr auto}
+    .grid-f .f-from{grid-column:1 / 2}
+    .grid-f .swap{grid-column:2;grid-row:1 / 3;align-self:center;margin:0}
+    .grid-f .f-to{grid-column:1 / 2}
+    .grid-f .f-dep,.grid-f .f-ret,.grid-f .pax,.grid-f .search-wrap{grid-column:1 / -1}
+    .leg{grid-template-columns:1fr 1fr}
+    .leg .field:nth-child(3){grid-column:1 / 2}
+    .dest-grid{grid-template-columns:1fr;grid-template-rows:none;grid-auto-rows:280px}
+    .dest:first-child,.dest:nth-child(4){grid-row:auto;grid-column:auto}
+    .svc-grid,.pkg-grid{grid-template-columns:1fr}
+    .section{padding:72px 0}
+    .cta-box{padding:64px 24px}
+    .advanced,.grid-h,.grid-p,.grid-e{grid-template-columns:1fr}
+    .foot-grid{grid-template-columns:1fr 1fr;gap:32px}
+    .foot-grid>div:first-child{grid-column:1 / -1}
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to main content</a>
+
+<!-- ============ SVG ILLUSTRATION LIBRARY (placeholders until real photos are supplied) ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="g-sky-blue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9FD3E8"/><stop offset="1" stop-color="#E8F5F8"/></linearGradient>
+    <linearGradient id="g-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1C6E9C"/><stop offset="1" stop-color="#0D4166"/></linearGradient>
+    <linearGradient id="g-sunset" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F6B98A"/><stop offset=".6" stop-color="#F8D7B4"/><stop offset="1" stop-color="#FBEBD6"/></linearGradient>
+    <linearGradient id="g-alps" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DB6E0"/><stop offset="1" stop-color="#D8ECF7"/></linearGradient>
+    <linearGradient id="g-lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3FA7A8"/><stop offset="1" stop-color="#1D6F78"/></linearGradient>
+    <linearGradient id="g-bali" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F3D9A4"/><stop offset="1" stop-color="#FCEFD3"/></linearGradient>
+  </defs>
+
+  <symbol id="art-santorini" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+    <rect width="400" height="300" fill="url(#g-sky-blue)"/>
+    <circle cx="318" cy="70" r="26" fill="#FFF3D1"/>
+    <rect y="190" width="400" height="110" fill="url(#g-sea)"/>
+    <path d="M0 150 C60 140 110 150 150 172 L200 210 L0 230Z" fill="#B88A64"/>
+    <path d="M0 175 C70 168 130 180 175 205 L210 230 L0 250Z" fill="#9A6E4C"/>
+    <g fill="#FFFFFF" stroke="#DCE3E8" stroke-width="1">
+      <rect x="18" y="120" width="34" height="30"/><rect x="56" y="128" width="28" height="26"/><rect x="88" y="138" width="36" height="28"/>
+      <rect x="30" y="150" width="40" height="26"/><rect x="74" y="158" width="30" height="24"/><rect x="108" y="166" width="34" height="24"/>
+      <rect x="128" y="146" width="26" height="22"/>
+    </g>
+    <path d="M60 128 a16 16 0 0 1 32 0z" fill="#1F5FA8"/><rect x="58" y="128" width="36" height="22" fill="#fff"/>
+    <rect x="74" y="104" width="4" height="10" fill="#fff"/>
+    <path d="M118 166 a10 10 0 0 1 20 0z" fill="#1F5FA8"/>
+    <g fill="#1F5FA8"><rect x="26" y="130" width="6" height="9"/><rect x="40" y="130" width="6" height="9"/><rect x="96" y="148" width="6" height="9"/><rect x="40" y="158" width="6" height="9"/><rect x="82" y="166" width="6" height="8"/></g>
+    <path d="M250 245 l30 0 -6 10 -20 0z" fill="#fff"/><path d="M262 245 v-22 l14 20z" fill="#F4F4F4"/>
+    <path d="M0 260 C80 252 160 266 240 258 S360 262 400 256" stroke="#5DA3CC" stroke-width="2" fill="none" opacity=".6"/>
+  </symbol>
+
+  <symbol id="art-amalfi" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+    <rect width="400" height="300" fill="url(#g-sunset)"/>
+    <circle cx="90" cy="80" r="30" fill="#FFE6C2"/>
+    <rect y="200" width="400" height="100" fill="#2C7A9A"/>
+    <path d="M180 60 C230 70 270 90 300 120 C340 150 380 150 400 140 L400 230 L170 230Z" fill="#5F7F4A"/>
+    <path d="M220 110 C260 120 300 150 340 165 L400 170 L400 235 L200 235Z" fill="#7A6450"/>
+    <g>
+      <rect x="230" y="150" width="22" height="26" fill="#F2C46D"/><rect x="254" y="144" width="18" height="32" fill="#E89A7A"/>
+      <rect x="274" y="156" width="24" height="22" fill="#F6E3C6"/><rect x="300" y="160" width="20" height="26" fill="#E4B65A"/>
+      <rect x="322" y="166" width="24" height="22" fill="#D9826B"/><rect x="348" y="170" width="20" height="24" fill="#F6E3C6"/>
+      <rect x="240" y="178" width="26" height="22" fill="#E89A7A"/><rect x="268" y="180" width="22" height="24" fill="#F2C46D"/>
+      <rect x="292" y="188" width="26" height="20" fill="#F6E3C6"/><rect x="320" y="190" width="22" height="22" fill="#E4B65A"/>
+      <rect x="344" y="194" width="28" height="20" fill="#D9826B"/><rect x="216" y="196" width="22" height="20" fill="#F2C46D"/>
+      <path d="M258 144 l5 -14 5 14z" fill="#3B6E5A"/>
+    </g>
+    <g fill="#3E5F33"><circle cx="210" cy="190" r="10"/><circle cx="380" cy="160" r="9"/><circle cx="300" cy="140" r="8"/></g>
+    <path d="M60 248 l46 0 -8 10 -30 0z" fill="#fff"/><path d="M80 248 v-26 l16 24z" fill="#FFF7EE"/>
+    <path d="M0 270 C80 262 160 276 240 268 S360 272 400 266" stroke="#7FB8CF" stroke-width="2" fill="none" opacity=".6"/>
+  </symbol>
+
+  <symbol id="art-interlaken" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+    <rect width="400" height="300" fill="url(#g-alps)"/>
+    <path d="M0 190 L70 90 L120 150 L190 50 L260 140 L310 80 L400 180 L400 300 L0 300Z" fill="#5E7894"/>
+    <path d="M190 50 L165 87 L180 82 L192 96 L205 80 L218 90Z" fill="#fff"/>
+    <path d="M70 90 L52 116 L66 110 L76 120 L88 108Z" fill="#fff"/>
+    <path d="M310 80 L290 108 L304 102 L314 112 L328 100Z" fill="#fff"/>
+    <path d="M0 210 L90 150 L160 200 L240 160 L320 205 L400 175 L400 300 L0 300Z" fill="#3F7A55"/>
+    <rect y="235" width="400" height="65" fill="url(#g-lake)"/>
+    <g fill="#2C5A3E">
+      <path d="M40 235 l10 -30 10 30z"/><path d="M58 235 l8 -24 8 24z"/><path d="M330 235 l10 -32 10 32z"/><path d="M350 235 l8 -24 8 24z"/>
+    </g>
+    <g><rect x="140" y="216" width="26" height="19" fill="#F6E9D6"/><path d="M136 218 l17 -14 17 14z" fill="#8E3B2A"/>
+       <rect x="176" y="220" width="20" height="15" fill="#F6E9D6"/><path d="M172 222 l14 -11 14 11z" fill="#8E3B2A"/></g>
+    <path d="M60 140 q12 -8 24 0" stroke="#fff" stroke-width="0" fill="none"/>
+    <g transform="translate(250 90)"><path d="M0 0 a18 18 0 0 1 36 0z" fill="#C2410C"/><path d="M0 0 L18 26 L36 0" stroke="#5B3A2A" stroke-width="1" fill="none"/><rect x="14" y="26" width="8" height="6" fill="#5B3A2A"/></g>
+  </symbol>
+
+  <symbol id="art-bali" viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice">
+    <rect width="400" height="300" fill="url(#g-bali)"/>
+    <circle cx="300" cy="70" r="30" fill="#FFF6DD"/>
+    <path d="M0 150 C80 120 160 140 230 115 S360 110 400 120 L400 300 L0 300Z" fill="#7FA45A"/>
+    <path d="M0 175 C90 150 170 168 250 148 S370 145 400 152 L400 300 L0 300Z" fill="#6B9548"/>
+    <path d="M0 205 C90 182 180 200 260 182 S370 180 400 186 L400 300 L0 300Z" fill="#5A853C"/>
+    <path d="M0 238 C90 218 190 234 270 218 S370 216 400 222 L400 300 L0 300Z" fill="#4B7532"/>
+    <path d="M0 268 C100 252 200 266 280 254 S370 252 400 256 L400 300 L0 300Z" fill="#3D6328"/>
+    <g stroke="#9FC27A" stroke-width="1.2" fill="none" opacity=".7">
+      <path d="M0 162 C80 140 160 156 240 132"/><path d="M0 192 C90 168 180 186 260 166"/><path d="M0 222 C90 200 190 216 270 200"/>
+    </g>
+    <g transform="translate(70 70)">
+      <rect x="18" y="80" width="28" height="22" fill="#5B3A2A"/>
+      <path d="M2 82 h60 l-10 -12 h-40z" fill="#3B2A20"/><path d="M8 70 h48 l-9 -11 h-30z" fill="#3B2A20"/>
+      <path d="M14 59 h36 l-8 -10 h-20z" fill="#3B2A20"/><path d="M20 49 h24 l-6 -9 h-12z" fill="#3B2A20"/><rect x="30" y="30" width="4" height="10" fill="#3B2A20"/>
+    </g>
+    <g transform="translate(330 120)"><path d="M0 120 C4 80 8 40 6 0" stroke="#6B4E2E" stroke-width="5" fill="none"/>
+      <g fill="#3E7A3A"><path d="M6 0 C-20 -6 -36 4 -44 16 C-24 6 -10 6 6 0z"/><path d="M6 0 C30 -8 46 2 54 14 C34 4 20 4 6 0z"/><path d="M6 0 C-6 -22 -24 -28 -36 -26 C-18 -18 -6 -12 6 0z"/><path d="M6 0 C16 -22 34 -28 46 -24 C30 -16 18 -10 6 0z"/></g></g>
+  </symbol>
+
+  <symbol id="logo-mark" viewBox="0 0 40 40">
+    <circle cx="20" cy="20" r="20" fill="#0E5A66"/>
+    <path d="M9 14 L14.5 28 L20 17 L25.5 28 L31 14" stroke="#fff" stroke-width="2.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="31" cy="10" r="3" fill="#F2A27A"/>
+  </symbol>
+</defs>
+</svg>
+
+<!-- ============ 1. UTILITY BAR ============ -->
+<div class="utility">
+  <div class="wrap">
+    <ul class="contact">
+      <li><a href="tel:[PHONE]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span class="ph">[PHONE]</span></a></li>
+      <li><a href="mailto:[EMAIL]"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg><span class="ph">[EMAIL]</span></a></li>
+    </ul>
+    <div class="prefs">
+      <label for="lang" class="sr-only">Language</label>
+      <select id="lang"><option>English</option><option>[LANGUAGE 2]</option></select>
+      <label for="cur" class="sr-only">Currency</label>
+      <select id="cur"><option>[CURRENCY]</option><option>INR</option><option>USD</option><option>EUR</option></select>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 2. HEADER ============ -->
+<header class="site-header">
+  <div class="wrap">
+    <a href="#top" class="logo" aria-label="Wander home"><svg width="38" height="38" aria-hidden="true"><use href="#logo-mark"/></svg>Wander</a>
+    <nav class="main-nav" id="main-nav" aria-label="Main">
+      <ul>
+        <li><a href="#destinations">Destinations</a></li>
+        <li><a href="#packages">Packages</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#booking">Book</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="header-cta">
+      <a href="#booking" class="btn btn-primary">Plan my trip</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="main-nav" id="menu-btn">
+        <span class="sr-only">Open menu</span>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+<!-- ============ 3. HERO ============ -->
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="wrap hero-grid">
+    <div>
+      <span class="eyebrow">Wander travel studio</span>
+      <h1 id="hero-title">The world is wide. <em>Go wander.</em></h1>
+      <p class="lead">Flights, hotels, curated packages and once-in-a-lifetime events, planned by people who actually travel. Tell us where you dream of going and we'll handle the rest.</p>
+      <div class="hero-actions">
+        <a href="#booking" class="btn btn-primary">Start planning</a>
+        <a href="#packages" class="btn btn-ghost">Browse packages</a>
+      </div>
+      <ul class="hero-points" aria-label="Why Wander">
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E5A66" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Tailor-made itineraries</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E5A66" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>One point of contact</li>
+        <li><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#0E5A66" stroke-width="2.4" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Support while you travel</li>
+      </ul>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-art" role="img" aria-label="Illustration of whitewashed houses with blue domes above the Aegean Sea">
+        <svg aria-hidden="true"><use href="#art-santorini"/></svg>
+      </div>
+
+      <div class="tile weather" aria-label="Weather in Santorini">
+        <div class="row">
+          <div>
+            <p class="place">Santorini</p>
+            <small>Greece · <span class="ph">[CONDITION]</span></small>
+          </div>
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#F2B544"/><g stroke="#F2B544" stroke-width="2" stroke-linecap="round"><path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></g></svg>
+        </div>
+        <p class="temp" style="margin-top:8px"><span class="ph">[TEMP]</span>°C</p>
+      </div>
+
+      <article class="tile trip" aria-labelledby="trip-title">
+        <p class="label">Upcoming trip</p>
+        <h2 id="trip-title"><span class="ph">[TRIP NAME]</span></h2>
+        <dl>
+          <dt>Departs</dt><dd><span class="ph">[DATE]</span></dd>
+          <dt>Duration</dt><dd><span class="ph">[DURATION]</span></dd>
+          <dt>Travellers</dt><dd><span class="ph">[GROUP SIZE]</span></dd>
+        </dl>
+        <a href="#">View itinerary <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4. BOOKING ============ -->
+<section class="booking" id="booking" aria-labelledby="booking-title">
+  <div class="wrap">
+    <h2 id="booking-title" class="sr-only">Search and book</h2>
+    <div class="booking-card">
+      <div class="tabs" role="tablist" aria-label="What would you like to book?">
+        <button class="tab" role="tab" id="tab-flights" aria-controls="panel-flights" aria-selected="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg>Flights</button>
+        <button class="tab" role="tab" id="tab-hotels" aria-controls="panel-hotels" aria-selected="false" tabindex="-1">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 21V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14M3 21h18M7 9h2M11 9h2M15 9h2M7 13h2M11 13h2M15 13h2M10 21v-4h4v4"/></svg>Hotels</button>
+        <button class="tab" role="tab" id="tab-packages" aria-controls="panel-packages" aria-selected="false" tabindex="-1">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>Packages</button>
+        <button class="tab" role="tab" id="tab-events" aria-controls="panel-events" aria-selected="false" tabindex="-1">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2z"/><path d="M13 5v2M13 17v2M13 11v2"/></svg>Events</button>
+        <button class="tab" role="tab" id="tab-journeys" aria-controls="panel-journeys" aria-selected="false" tabindex="-1">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.2 7.8-2.1 6.3-6.3 2.1 2.1-6.3z"/></svg>Journeys</button>
+      </div>
+
+      <!-- Flights -->
+      <div class="panel" role="tabpanel" id="panel-flights" aria-labelledby="tab-flights">
+        <form class="search-form" data-kind="flights" novalidate>
+          <fieldset class="trip-type">
+            <legend class="sr-only">Trip type</legend>
+            <label class="chip"><input type="radio" name="trip" value="round" checked><span>Round Trip</span></label>
+            <label class="chip"><input type="radio" name="trip" value="oneway"><span>One Way</span></label>
+            <label class="chip"><input type="radio" name="trip" value="multi"><span>Multi City</span></label>
+          </fieldset>
+
+          <div class="grid-f">
+            <div class="field f-from"><label for="f-from">From</label><input class="control" id="f-from" name="from" placeholder="City or airport" autocomplete="off" required></div>
+            <button type="button" class="swap" id="swap" aria-label="Swap departure and destination">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg>
+            </button>
+            <div class="field f-to"><label for="f-to">To</label><input class="control" id="f-to" name="to" placeholder="City or airport" autocomplete="off" required></div>
+            <div class="field f-dep"><label for="f-dep">Departure</label><input class="control" type="date" id="f-dep" name="depart" required></div>
+            <div class="field f-ret"><label for="f-ret">Return</label><input class="control" type="date" id="f-ret" name="return"></div>
+
+            <div class="field pax">
+              <span class="flabel" id="pax-label">Passengers &amp; Class</span>
+              <button type="button" class="control pax-toggle" id="pax-toggle" aria-expanded="false" aria-controls="pax-pop" aria-labelledby="pax-label pax-summary">
+                <span id="pax-summary">1 Adult · Economy</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+              </button>
+              <div class="pax-pop" id="pax-pop" hidden>
+                <div class="counter" data-type="adults" data-min="1">
+                  <div><strong id="lbl-adults">Adults</strong><small>12+ years</small></div>
+                  <div class="ctl"><button type="button" data-step="-1" aria-label="Fewer adults">−</button><output aria-labelledby="lbl-adults" aria-live="polite">1</output><button type="button" data-step="1" aria-label="More adults">+</button></div>
+                </div>
+                <div class="counter" data-type="children" data-min="0">
+                  <div><strong id="lbl-children">Children</strong><small>2–11 years</small></div>
+                  <div class="ctl"><button type="button" data-step="-1" aria-label="Fewer children">−</button><output aria-labelledby="lbl-children" aria-live="polite">0</output><button type="button" data-step="1" aria-label="More children">+</button></div>
+                </div>
+                <div class="counter" data-type="infants" data-min="0">
+                  <div><strong id="lbl-infants">Infants</strong><small>Under 2 years</small></div>
+                  <div class="ctl"><button type="button" data-step="-1" aria-label="Fewer infants">−</button><output aria-labelledby="lbl-infants" aria-live="polite">0</output><button type="button" data-step="1" aria-label="More infants">+</button></div>
+                </div>
+                <div class="field">
+                  <label for="f-class">Cabin class</label>
+                  <select class="control" id="f-class" name="class">
+                    <option>Economy</option><option>Premium Economy</option><option>Business</option><option>First</option>
+                  </select>
+                </div>
+                <button type="button" class="btn btn-dark done" id="pax-done">Done</button>
+              </div>
+            </div>
+
+            <div class="search-wrap"><button type="submit" class="btn btn-primary search-btn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search</button></div>
+          </div>
+
+          <div class="extra-legs" id="extra-legs" hidden></div>
+          <div id="add-leg-wrap" hidden><button type="button" class="link-btn" id="add-leg">+ Add another flight</button></div>
+
+          <div class="form-foot">
+            <label class="check"><input type="checkbox" name="flex"> Flexible dates ± 3 days</label>
+            <button type="button" class="link-btn" id="adv-toggle" aria-expanded="false" aria-controls="adv">
+              Advanced search options
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+
+          <div class="advanced" id="adv" hidden>
+            <label class="check"><input type="checkbox" name="direct"> Direct flights only</label>
+            <label class="check"><input type="checkbox" name="nearby"> Include nearby airports</label>
+            <div class="field"><label for="f-airline">Preferred airline</label><input class="control" id="f-airline" name="airline" placeholder="Any airline"></div>
+            <div class="field"><label for="f-bags">Checked bags</label><select class="control" id="f-bags" name="bags"><option>Any</option><option>At least 1 included</option><option>At least 2 included</option></select></div>
+          </div>
+          <p class="status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <!-- Hotels -->
+      <div class="panel" role="tabpanel" id="panel-hotels" aria-labelledby="tab-hotels" hidden>
+        <form class="search-form" data-kind="hotels" novalidate>
+          <div class="grid-h">
+            <div class="field"><label for="h-dest">Destination or hotel</label><input class="control" id="h-dest" placeholder="Where are you staying?" required></div>
+            <div class="field"><label for="h-in">Check-in</label><input class="control" type="date" id="h-in" required></div>
+            <div class="field"><label for="h-out">Check-out</label><input class="control" type="date" id="h-out" required></div>
+            <div class="field"><label for="h-guests">Guests &amp; rooms</label><select class="control" id="h-guests"><option>2 guests · 1 room</option><option>1 guest · 1 room</option><option>3 guests · 1 room</option><option>4 guests · 2 rooms</option><option>Larger group…</option></select></div>
+            <button type="submit" class="btn btn-primary search-btn">Search</button>
+          </div>
+          <p class="status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <!-- Packages -->
+      <div class="panel" role="tabpanel" id="panel-packages" aria-labelledby="tab-packages" hidden>
+        <form class="search-form" data-kind="packages" novalidate>
+          <div class="grid-p">
+            <div class="field"><label for="p-dest">Destination</label><input class="control" id="p-dest" placeholder="e.g. Greek Islands" required></div>
+            <div class="field"><label for="p-from">Departing from</label><input class="control" id="p-from" placeholder="Your city"></div>
+            <div class="field"><label for="p-month">Travel month</label><input class="control" type="month" id="p-month"></div>
+            <div class="field"><label for="p-trav">Travellers</label><select class="control" id="p-trav"><option>2 adults</option><option>1 adult</option><option>Family</option><option>Group</option></select></div>
+            <button type="submit" class="btn btn-primary search-btn">Search</button>
+          </div>
+          <p class="status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <!-- Events -->
+      <div class="panel" role="tabpanel" id="panel-events" aria-labelledby="tab-events" hidden>
+        <form class="search-form" data-kind="events" novalidate>
+          <div class="grid-e">
+            <div class="field"><label for="e-q">Event, artist or city</label><input class="control" id="e-q" placeholder="What do you want to see?" required></div>
+            <div class="field"><label for="e-type">Category</label><select class="control" id="e-type"><option>All events</option><option>Concerts &amp; festivals</option><option>Sport</option><option>Culture &amp; theatre</option></select></div>
+            <div class="field"><label for="e-date">Date</label><input class="control" type="date" id="e-date"></div>
+            <div class="field"><label for="e-tix">Tickets</label><select class="control" id="e-tix"><option>2</option><option>1</option><option>3</option><option>4</option><option>5+</option></select></div>
+            <button type="submit" class="btn btn-primary search-btn">Search</button>
+          </div>
+          <p class="status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+
+      <!-- Journeys -->
+      <div class="panel" role="tabpanel" id="panel-journeys" aria-labelledby="tab-journeys" hidden>
+        <form class="search-form" data-kind="journeys" novalidate>
+          <div class="grid-p">
+            <div class="field"><label for="j-region">Region</label><select class="control" id="j-region" required><option value="">Choose a region</option><option>Europe</option><option>Asia</option><option>Africa</option><option>Americas</option><option>Oceania</option></select></div>
+            <div class="field"><label for="j-style">Travel style</label><select class="control" id="j-style"><option>Any</option><option>Culture &amp; history</option><option>Nature &amp; adventure</option><option>Food &amp; wine</option><option>Slow travel</option></select></div>
+            <div class="field"><label for="j-len">Length</label><select class="control" id="j-len"><option>Any length</option><option>Up to 1 week</option><option>1–2 weeks</option><option>2+ weeks</option></select></div>
+            <div class="field"><label for="j-month">Start month</label><input class="control" type="month" id="j-month"></div>
+            <button type="submit" class="btn btn-primary search-btn">Search</button>
+          </div>
+          <p class="status" role="status" aria-live="polite"></p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. POPULAR DESTINATIONS ============ -->
+<section class="section" id="destinations" aria-labelledby="dest-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div><span class="eyebrow">Popular destinations</span><h2 id="dest-title">Where our travellers are heading</h2></div>
+      <a href="#" class="text-link">See all destinations <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="dest-grid">
+      <a href="#" class="dest">
+        <svg class="art" aria-hidden="true"><use href="#art-santorini"/></svg>
+        <div class="body"><div><h3>Santorini</h3><p>Greece</p><span class="price">From [YOUR PRICE]</span></div><span class="go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+      <a href="#" class="dest">
+        <svg class="art" aria-hidden="true"><use href="#art-amalfi"/></svg>
+        <div class="body"><div><h3>Amalfi Coast</h3><p>Italy</p><span class="price">From [YOUR PRICE]</span></div><span class="go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+      <a href="#" class="dest">
+        <svg class="art" aria-hidden="true"><use href="#art-interlaken"/></svg>
+        <div class="body"><div><h3>Interlaken</h3><p>Switzerland</p><span class="price">From [YOUR PRICE]</span></div><span class="go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+      <a href="#" class="dest">
+        <svg class="art" aria-hidden="true"><use href="#art-bali"/></svg>
+        <div class="body"><div><h3>Bali</h3><p>Indonesia</p><span class="price">From [YOUR PRICE]</span></div><span class="go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. SERVICES ============ -->
+<section class="section services" id="services" aria-labelledby="svc-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div><span class="eyebrow">What we do</span><h2 id="svc-title">Everything your trip needs, in one place</h2></div>
+      <p>Book one piece or let us put the whole journey together. Either way, you deal with one team from first idea to safe return.</p>
+    </div>
+    <div class="svc-grid">
+      <article class="svc">
+        <span class="ic" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v14M3 21h18M7 9h2M11 9h2M15 9h2M7 13h2M11 13h2M15 13h2M10 21v-4h4v4"/></svg></span>
+        <h3>Hotels</h3><p>Boutique stays, beach resorts and city hotels, chosen to suit how you like to travel.</p>
+        <a href="#booking" class="text-link" data-tab="tab-hotels">Find a stay <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="svc">
+        <span class="ic" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></span>
+        <h3>Flights</h3><p>Domestic and international flights, with help on routes, connections and fare rules.</p>
+        <a href="#booking" class="text-link" data-tab="tab-flights">Search flights <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="svc">
+        <span class="ic" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 3 4 8 5-5 5 15H2L8 3z"/></svg></span>
+        <h3>Activities</h3><p>Guided tours, local experiences and tickets that turn a holiday into a story.</p>
+        <a href="#booking" class="text-link" data-tab="tab-events">Explore activities <span aria-hidden="true">→</span></a>
+      </article>
+      <article class="svc">
+        <span class="ic" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg></span>
+        <h3>Packages</h3><p>Flights, stays, transfers and experiences bundled into one itinerary and one booking.</p>
+        <a href="#packages" class="text-link">View packages <span aria-hidden="true">→</span></a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 7. FEATURED PACKAGES ============ -->
+<section class="section" id="packages" aria-labelledby="pkg-title">
+  <div class="wrap">
+    <div class="section-head">
+      <div><span class="eyebrow">Featured packages</span><h2 id="pkg-title">Journeys we love to plan</h2></div>
+      <a href="#" class="text-link">All packages <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+    </div>
+    <div class="pkg-grid">
+      <article class="pkg">
+        <div class="media"><svg aria-hidden="true"><use href="#art-santorini"/></svg><span class="tag">Greece</span></div>
+        <div class="body">
+          <h3>Greek Islands Tour</h3>
+          <ul class="meta">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="sr-only">Duration:</span><span class="ph">[DURATION]</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6"/></svg><span class="sr-only">Group size:</span><span class="ph">[GROUP SIZE]</span></li>
+          </ul>
+          <p class="desc">Island-hop the Cyclades: caldera sunsets, quiet beaches and long lunches by the water. <span class="ph">[ITINERARY SUMMARY]</span></p>
+          <div class="foot"><div><p class="from">From, per person</p><p class="amt"><span class="ph">[YOUR PRICE]</span></p></div><a href="#" class="btn btn-dark">View itinerary</a></div>
+        </div>
+      </article>
+      <article class="pkg">
+        <div class="media"><svg aria-hidden="true"><use href="#art-amalfi"/></svg><span class="tag">Italy</span></div>
+        <div class="body">
+          <h3>Italian Coast Escape</h3>
+          <ul class="meta">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="sr-only">Duration:</span><span class="ph">[DURATION]</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6"/></svg><span class="sr-only">Group size:</span><span class="ph">[GROUP SIZE]</span></li>
+          </ul>
+          <p class="desc">Cliffside villages, lemon groves and boat days along the Amalfi Coast. <span class="ph">[ITINERARY SUMMARY]</span></p>
+          <div class="foot"><div><p class="from">From, per person</p><p class="amt"><span class="ph">[YOUR PRICE]</span></p></div><a href="#" class="btn btn-dark">View itinerary</a></div>
+        </div>
+      </article>
+      <article class="pkg">
+        <div class="media"><svg aria-hidden="true"><use href="#art-bali"/></svg><span class="tag">Indonesia</span></div>
+        <div class="body">
+          <h3>Bali Retreat</h3>
+          <ul class="meta">
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="sr-only">Duration:</span><span class="ph">[DURATION]</span></li>
+            <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M17 11a3 3 0 1 0 0-6M22 21a6 6 0 0 0-4-5.6"/></svg><span class="sr-only">Group size:</span><span class="ph">[GROUP SIZE]</span></li>
+          </ul>
+          <p class="desc">Rice terraces, temples and slow mornings in Ubud, then time by the ocean. <span class="ph">[ITINERARY SUMMARY]</span></p>
+          <div class="foot"><div><p class="from">From, per person</p><p class="amt"><span class="ph">[YOUR PRICE]</span></p></div><a href="#" class="btn btn-dark">View itinerary</a></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 8. CLOSING CTA ============ -->
+<section class="cta" aria-labelledby="cta-title">
+  <div class="wrap">
+    <div class="cta-box">
+      <svg class="bg" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g fill="none" stroke="#5FA3AC" stroke-width="1.2" opacity=".6">
+          <path d="M-50 300 C200 200 400 380 650 260 S1000 160 1250 240"/>
+          <path d="M-50 330 C200 230 400 410 650 290 S1000 190 1250 270"/>
+          <path d="M-50 360 C200 260 400 440 650 320 S1000 220 1250 300"/>
+        </g>
+        <path d="M120 120 C300 40 520 60 700 110" stroke="#FFD9C2" stroke-width="2" stroke-dasharray="6 8" fill="none" opacity=".7"/>
+        <circle cx="120" cy="120" r="6" fill="#FFD9C2"/><circle cx="700" cy="110" r="6" fill="#FFD9C2"/>
+      </svg>
+      <h2 id="cta-title">Collect moments, <em>not things.</em></h2>
+      <p>Tell us where you'd like to go and when. We'll come back with an itinerary built around you.</p>
+      <div class="hero-actions">
+        <a href="#booking" class="btn btn-light">Plan my trip</a>
+        <a href="https://wa.me/[PHONE]" class="btn btn-outline-light">Chat on WhatsApp</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ============ 9. FOOTER ============ -->
+<footer class="site-footer" id="contact">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a href="#top" class="logo" aria-label="Wander home"><svg width="36" height="36" aria-hidden="true"><use href="#logo-mark"/></svg>Wander</a>
+        <p>Flights, hotels, packages, events and journeys, planned with care.</p>
+        <address>
+          <span><span class="ph">[ADDRESS]</span></span>
+          <span>Licence no. <span class="ph">[LICENSE NO.]</span></span>
+          <a href="tel:[PHONE]"><span class="ph">[PHONE]</span></a>
+          <a href="mailto:[EMAIL]"><span class="ph">[EMAIL]</span></a>
+        </address>
+        <div class="socials">
+          <a href="#" aria-label="Wander on Instagram"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+          <a href="#" aria-label="Wander on Facebook"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+          <a href="#" aria-label="Wander on YouTube"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z" fill="currentColor"/></svg></a>
+        </div>
+      </div>
+      <nav aria-labelledby="fh-book"><h2 id="fh-book">Book</h2>
+        <ul><li><a href="#booking">Flights</a></li><li><a href="#booking">Hotels</a></li><li><a href="#packages">Packages</a></li><li><a href="#booking">Events</a></li><li><a href="#booking">Journeys</a></li></ul>
+      </nav>
+      <nav aria-labelledby="fh-co"><h2 id="fh-co">Company</h2>
+        <ul><li><a href="#">About us</a></li><li><a href="#">Our team</a></li><li><a href="#">Travel journal</a></li><li><a href="#">Careers</a></li><li><a href="#contact">Contact</a></li></ul>
+      </nav>
+      <nav aria-labelledby="fh-sup"><h2 id="fh-sup">Support</h2>
+        <ul><li><a href="#">Help centre</a></li><li><a href="#">Manage booking</a></li><li><a href="#">Cancellation policy</a></li><li><a href="#">Terms &amp; conditions</a></li><li><a href="#">Privacy policy</a></li></ul>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <p>© <span id="yr">2026</span> <span class="ph">[COMPANY LEGAL NAME]</span>. All rights reserved.</p>
+      <p>Prices shown in <span class="ph">[CURRENCY]</span>.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+
+  // Mobile menu
+  const menuBtn = $('#menu-btn'), nav = $('#main-nav');
+  menuBtn.addEventListener('click', () => {
+    const open = menuBtn.getAttribute('aria-expanded') === 'true';
+    menuBtn.setAttribute('aria-expanded', String(!open));
+    menuBtn.querySelector('.sr-only').textContent = open ? 'Open menu' : 'Close menu';
+    nav.classList.toggle('open', !open);
+  });
+  $$('#main-nav a').forEach(a => a.addEventListener('click', () => { nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded','false'); }));
+
+  // Tabs (WAI-ARIA pattern with arrow-key support)
+  const tabs = $$('[role="tab"]');
+  function selectTab(tab, focus = true) {
+    tabs.forEach(t => {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    });
+    if (focus) tab.focus();
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => selectTab(t));
+    t.addEventListener('keydown', e => {
+      let n = null;
+      if (e.key === 'ArrowRight') n = tabs[(i + 1) % tabs.length];
+      if (e.key === 'ArrowLeft') n = tabs[(i - 1 + tabs.length) % tabs.length];
+      if (e.key === 'Home') n = tabs[0];
+      if (e.key === 'End') n = tabs[tabs.length - 1];
+      if (n) { e.preventDefault(); selectTab(n); }
+    });
+  });
+  $$('[data-tab]').forEach(a => a.addEventListener('click', () => selectTab(document.getElementById(a.dataset.tab), false)));
+
+  // Dates: no past dates; return >= departure
+  const today = new Date().toISOString().slice(0, 10);
+  $$('input[type="date"]').forEach(d => d.min = today);
+  const dep = $('#f-dep'), ret = $('#f-ret');
+  dep.addEventListener('change', () => { ret.min = dep.value || today; if (ret.value && ret.value < dep.value) ret.value = ''; });
+  const hin = $('#h-in'), hout = $('#h-out');
+  hin.addEventListener('change', () => { hout.min = hin.value || today; if (hout.value && hout.value <= hin.value) hout.value = ''; });
+
+  // Swap
+  $('#swap').addEventListener('click', () => { const a = $('#f-from'), b = $('#f-to'); [a.value, b.value] = [b.value, a.value]; });
+
+  // Trip type
+  const legs = $('#extra-legs'), addWrap = $('#add-leg-wrap');
+  let legCount = 0;
+  function addLeg() {
+    if (legs.children.length >= 4) return;
+    legCount++;
+    const n = legs.children.length + 2;
+    const div = document.createElement('div');
+    div.className = 'leg';
+    div.innerHTML = `
+      <div class="field"><label for="l${legCount}-from">Flight ${n} · From</label><input class="control" id="l${legCount}-from" placeholder="City or airport"></div>
+      <div class="field"><label for="l${legCount}-to">To</label><input class="control" id="l${legCount}-to" placeholder="City or airport"></div>
+      <div class="field"><label for="l${legCount}-date">Date</label><input class="control" type="date" id="l${legCount}-date" min="${today}"></div>
+      <button type="button" class="remove-leg" aria-label="Remove flight ${n}">✕</button>`;
+    div.querySelector('.remove-leg').addEventListener('click', () => { div.remove(); renumber(); $('#add-leg').focus(); });
+    legs.appendChild(div);
+    $('#add-leg').disabled = legs.children.length >= 4;
+  }
+  function renumber() {
+    [...legs.children].forEach((l, i) => {
+      l.querySelector('label').textContent = `Flight ${i + 2} · From`;
+      l.querySelector('.remove-leg').setAttribute('aria-label', `Remove flight ${i + 2}`);
+    });
+    $('#add-leg').disabled = legs.children.length >= 4;
+  }
+  $('#add-leg').addEventListener('click', addLeg);
+  $$('input[name="trip"]').forEach(r => r.addEventListener('change', () => {
+    const v = $('input[name="trip"]:checked').value;
+    ret.disabled = v !== 'round';
+    if (v !== 'round') ret.value = '';
+    $('label[for="f-dep"]').textContent = v === 'multi' ? 'Flight 1 · Departure' : 'Departure';
+    legs.hidden = addWrap.hidden = v !== 'multi';
+    if (v === 'multi' && !legs.children.length) addLeg();
+  }));
+
+  // Passengers & class
+  const paxT = $('#pax-toggle'), paxP = $('#pax-pop');
+  const counts = { adults: 1, children: 0, infants: 0 };
+  function setPax(open) {
+    paxP.hidden = !open; paxT.setAttribute('aria-expanded', String(open));
+    if (open) paxP.querySelector('button').focus();
+  }
+  function updatePax() {
+    $$('.counter', paxP).forEach(c => {
+      const t = c.dataset.type, v = counts[t];
+      c.querySelector('output').textContent = v;
+      c.querySelector('[data-step="-1"]').disabled = v <= +c.dataset.min;
+      const total = counts.adults + counts.children;
+      c.querySelector('[data-step="1"]').disabled = t === 'infants' ? v >= counts.adults : total >= 9;
+    });
+    if (counts.infants > counts.adults) counts.infants = counts.adults;
+    const n = counts.adults + counts.children + counts.infants;
+    const who = n === 1 ? '1 Adult' : `${n} Passengers`;
+    $('#pax-summary').textContent = `${who} · ${$('#f-class').value}`;
+  }
+  paxT.addEventListener('click', () => setPax(paxP.hidden));
+  $('#pax-done').addEventListener('click', () => { setPax(false); paxT.focus(); });
+  $('#f-class').addEventListener('change', updatePax);
+  $$('.counter button', paxP).forEach(b => b.addEventListener('click', () => {
+    const t = b.closest('.counter').dataset.type;
+    counts[t] += +b.dataset.step; updatePax();
+  }));
+  document.addEventListener('click', e => { if (!paxP.hidden && !e.target.closest('.pax')) setPax(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !paxP.hidden) { setPax(false); paxT.focus(); } });
+  updatePax();
+
+  // Advanced options
+  const adv = $('#adv'), advT = $('#adv-toggle');
+  advT.addEventListener('click', () => {
+    const open = advT.getAttribute('aria-expanded') === 'true';
+    advT.setAttribute('aria-expanded', String(!open)); adv.hidden = open;
+    advT.querySelector('svg').style.transform = open ? '' : 'rotate(180deg)';
+  });
+
+  // Submit (design preview: no live inventory connected)
+  $$('.search-form').forEach(f => f.addEventListener('submit', e => {
+    e.preventDefault();
+    const status = $('.status', f);
+    const missing = $$('[required]', f).filter(i => !i.disabled && !i.value.trim());
+    $$('[required]', f).forEach(i => i.removeAttribute('aria-invalid'));
+    if (missing.length) {
+      missing.forEach(i => i.setAttribute('aria-invalid', 'true'));
+      const names = missing.map(i => $(`label[for="${i.id}"]`, f).textContent.replace(/^Flight 1 · /, '')).join(', ');
+      status.textContent = `Please fill in: ${names}.`;
+      missing[0].focus();
+      return;
+    }
+    status.textContent = 'Design preview: live results need a connected booking provider. In the meantime, our team can quote this trip for you by phone, email or WhatsApp.';
+  }));
+})();
+</script>
+</body>
+</html>
