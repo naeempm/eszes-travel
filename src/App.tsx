@@ -6,10 +6,8 @@ import { Footer } from './components/common/Footer';
 import { ToastNotification } from './components/common/ToastNotification';
 import { AuthModal } from './components/common/AuthModal';
 import { CloudTransitionOverlay } from './components/animations/CloudTransitionOverlay';
+import { HomePage } from './pages/HomePage';
 
-const HomePage = lazy(() =>
-  import('./pages/HomePage').then((m) => ({ default: m.HomePage }))
-);
 const FlightBookingPage = lazy(() =>
   import('./pages/FlightBookingPage').then((m) => ({ default: m.FlightBookingPage }))
 );
@@ -39,7 +37,7 @@ const ContactPage = lazy(() =>
 );
 
 const RouteFallback: React.FC = () => (
-  <div className="min-h-[60vh] flex items-center justify-center bg-[var(--fc-surface)] text-[var(--fc-ink-muted)] text-sm">
+  <div className="min-h-[100svh] flex items-center justify-center bg-[var(--fc-surface)] text-[var(--fc-ink-muted)] text-sm">
     Loading page…
   </div>
 );
