@@ -10,13 +10,15 @@
 
 export type BmsServiceName = 'booking' | 'items' | 'ecom' | 'cms';
 
+const bmsEnv = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
+
 export const BMS_CONFIG = {
-  tenantId: import.meta.env.VITE_BMS_TENANT_ID || 'T9001',
+  tenantId: bmsEnv['VITE_BMS_TENANT_ID'] || 'T9001',
   urls: {
-    booking: import.meta.env.VITE_BMS_BOOKING_API_URL || 'https://api-training-booking.eszes.in',
-    items: import.meta.env.VITE_BMS_ITEMS_API_URL || 'https://api-training-items.eszes.in',
-    ecom: import.meta.env.VITE_BMS_ECOM_API_URL || 'https://api-training-ecom.eszes.in',
-    cms: import.meta.env.VITE_BMS_CMS_API_URL || 'https://api-training-cms.eszes.in',
+    booking: bmsEnv['VITE_BMS_BOOKING_API_URL'] || 'https://api-training-booking.eszes.in',
+    items: bmsEnv['VITE_BMS_ITEMS_API_URL'] || 'https://api-training-items.eszes.in',
+    ecom: bmsEnv['VITE_BMS_ECOM_API_URL'] || 'https://api-training-ecom.eszes.in',
+    cms: bmsEnv['VITE_BMS_CMS_API_URL'] || 'https://api-training-cms.eszes.in',
   },
 } as const;
 

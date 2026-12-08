@@ -19,12 +19,14 @@ import { AIRPORTS, MOCK_FLIGHTS, MOCK_HOTELS } from '../../data/mockData';
  * - Transactional Email / WhatsApp Itinerary Notification Webhook
  */
 
+const metaEnv = (import.meta as unknown as { env?: Record<string, string | undefined> }).env ?? {};
+
 export const API_CONFIG = {
   USE_MOCK_INVENTORY: true,
-  AMADEUS_BASE_URL: import.meta.env.VITE_AMADEUS_API_URL || 'https://api.amadeus.com/v2',
-  SABRE_BASE_URL: import.meta.env.VITE_SABRE_API_URL || 'https://api.sabre.com/v4',
-  HOTELBEDS_BASE_URL: import.meta.env.VITE_HOTELBEDS_API_URL || 'https://api.hotelbeds.com/hotel-api/1.0',
-  BACKEND_API_URL: import.meta.env.VITE_BACKEND_API_URL || 'https://api.fortunetours-ota.in/v1',
+  AMADEUS_BASE_URL: metaEnv['VITE_AMADEUS_API_URL'] || 'https://api.amadeus.com/v2',
+  SABRE_BASE_URL: metaEnv['VITE_SABRE_API_URL'] || 'https://api.sabre.com/v4',
+  HOTELBEDS_BASE_URL: metaEnv['VITE_HOTELBEDS_API_URL'] || 'https://api.hotelbeds.com/hotel-api/1.0',
+  BACKEND_API_URL: metaEnv['VITE_BACKEND_API_URL'] || 'https://api.fortunetours-ota.in/v1',
   SIMULATED_LATENCY_MS: 380,
 };
 
